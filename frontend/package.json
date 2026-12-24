@@ -1,0 +1,13 @@
+{
+  "name":"dspda-interface",
+  "private":true,
+  "type":"module",
+  "scripts":{
+    "build":"tsc --noEmit && vite build",
+    "build:render":"tsc --noEmit && vite build --mode render --outDir dist-render",
+    "test":"node --test tests/*.mjs",
+    "test:render":"node --test tests/render.mjs"
+  },
+  "dependencies":{"react":"^19.2.0","react-dom":"^19.2.0","lucide-react":"^0.577.0","@fontsource-variable/manrope":"^5.2.5","@fontsource-variable/inter":"^5.2.5"},
+  "devDependencies":{"vite":"^7.3.0","typescript":"^5.9.3","@types/react":"^19.2.0","@types/react-dom":"^19.2.0","playwright-core":"^1.58.0"}
+}

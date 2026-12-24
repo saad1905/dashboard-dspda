@@ -1,0 +1,60 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {test} from 'node:test'
+test('Interface DSPDA avec Google Sheets',async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true})
+ try{
+ const p=await browser.newPage({viewport:{width:1440,height:960},locale:'fr-FR'})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('response',r=>{if(!r.ok())console.log(r.status(),r.url())})
+ p.setDefaultTimeout(9000)
+ await p.goto('http://127.0.0.1:4387/')
+ await p.waitForSelector('.kpi,.error',{timeout:35000})
+ if(await p.locator('.error').count())throw new Error(await p.locator('.error').innerText())
+ await p.evaluate(()=>document.fonts.ready)
+ const screen=async n=>p.screenshot({path:'../.build/'+n+'.png'})
+ await screen('dashboard')
+ const total=Number(await p.locator('.kpi strong').first().innerText())
+ assert(total>0)
+ const count=Number(await p.locator('.kpi.red strong').innerText())
+ await p.locator('.kpi.red').click()
+ assert.equal(await p.locator('.table-head h2 span').innerText(),String(count))
+ await p.locator('.reset').click()
+ await p.locator('.search input').fill('DSPDA-001')
+ await p.locator('.rowtitle').first().click()
+ await p.locator('dialog').waitFor()
+ await screen('detail')
+ await p.keyboard.press('Escape')
+ await p.locator('.reset').click()
+ await p.locator('th button').first().click()
+ await p.getByLabel('Page suivante').click()
+ await p.locator('nav button').first().click()
+ await p.locator('.bars button:not(:disabled)').first().click()
+ await p.locator('.chips button').first().click()
+ await p.getByLabel('Nature',{exact:true}).selectOption('Activité')
+ assert(Number(await p.locator('.table-head h2 span').innerText())<total)
+ await p.locator('.reset').click()
+ for(let i=1;i<8;i++){
+  await p.locator('nav button').nth(i).click()
+  console.log(i,await p.locator('.table-head h2 span').textContent({timeout:300}).catch(()=>'cards'))
+ }
+ await p.locator('nav button').nth(0).click()
+ const download=p.waitForEvent('download')
+ await p.locator('.primary').click()
+ await (await download).delete()
+ for(const width of [1280,1050,768,390,360]){
+  await p.setViewportSize({width,height:900})
+  await p.waitForTimeout(120)
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
+  if(width===390||width===1280)await screen('screen'+width)
+ }
+ await p.locator('.topbar button').first().click()
+ await p.locator('nav button').nth(4).click()
+ await p.locator('.filter-toggle').click()
+ await p.locator('.select select').first().selectOption('Projet')
+ await p.locator('tbody tr').first().click()
+ await p.locator('dialog').waitFor()
+ assert.deepEqual(errors,[])
+ } finally{await browser.close()}
+})

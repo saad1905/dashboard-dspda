@@ -1,0 +1,52 @@
+# Dépendances
+node_modules/
+
+# Compilation
+dist/
+build/
+.build/
+outputs/
+
+# Variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Identifiants et authentification
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+service-account.json
+token.json
+google-cloud-sdk/
+
+# Données confidentielles
+*.xlsx
+*.xls
+*.csv
+*.pdf
+*.docx
+
+# Fichiers locaux
+*.log
+*.cmd
+*.bat
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logo original à la racine
+/logo.jpg
+
+# Services et documents réservés au poste Windows
+/backend/
+/README.md
+/frontend/dist-render/
+/frontend/.env*
+!/frontend/.env.example
+*.local
+*.zip
+*.p12
+*.pfx
+*.key.json
