@@ -17,6 +17,9 @@ const tabs=[
 ]
 const values=tabs.map(t=>({values:[t.split(' ')]}))
 values[0].values.push(['DEMO-001','Dossier de test','Projet','','','','','','En cadrage',0])
+values[1].values.push(['ACT-1','DEMO-001','Action valide'],[],['ACT-2','DEMO-002','À relier'])
+values[2].values.push(['RSQ-1','DEMO-002','Risque à relier'])
+values[3].values.push(['SUI-1',''])
 const mime={js:'text/javascript',html:'text/html',css:'text/css',woff2:'font/woff2',jpg:'image/jpeg',svg:'image/svg+xml'}
 
 test('Version Render isolée, sans compte ni feuille réels',async t=>{
@@ -85,6 +88,25 @@ test('Version Render isolée, sans compte ni feuille réels',async t=>{
   assert.equal(await page.locator('footer a').getAttribute('href'),'https://docs.google.com/spreadsheets/d/'+id+'/edit')
   assert.equal(reads,2)
   assert(!await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage,document.cookie]).includes('simulation')))
+ })
+ await t.test('Liens manquants à la connexion puis correction dans la feuille',async()=>{
+  const notice=page.locator('.unlinked')
+  await notice.locator('summary').click()
+  assert.match(await notice.innerText(),/3 lignes/)
+  assert.match(await notice.innerText(),/ACTIONS!B4 · ACT-2 · Projet introuvable DEMO-002/)
+  assert.match(await notice.innerText(),/RISQUES!B2 · RSQ-1/)
+  assert.match(await notice.innerText(),/HISTORIQUE!B2 · SUI-1 · Identifiant de projet vide/)
+  await page.getByRole('button',{name:'Actions et échéances'}).click()
+  await page.getByText('Action valide',{exact:true}).waitFor()
+  assert.equal(await page.getByText('À relier',{exact:true}).count(),0)
+  values[1].values[3][1]='DEMO-001'
+  values[2].values[1][1]='DEMO-001'
+  values[3].values[1][1]='DEMO-001'
+  await page.locator('.refresh').click()
+  await notice.waitFor({state:'detached'})
+  await page.getByText('À relier',{exact:true}).waitFor()
+  await page.getByRole('button',{name:'Vue d’ensemble'}).click()
+  await page.getByText('Dossier de test').waitFor()
  })
  await t.test('Perte de permission pendant l’actualisation',async()=>{
   status=404

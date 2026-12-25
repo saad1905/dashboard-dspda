@@ -91,6 +91,12 @@ function App({session}:{session:Session}){
  <div className="heading"><h1>{tabNames[page]}</h1><div className="today"><CalendarDays/>{date}</div><button className="primary" disabled={!rows.length} onClick={()=>saveCsv(rows,tabNames[page])}><Download/>Exporter<span> en CSV</span></button></div>
  {err&&!busy&&<div className="error" role="alert"><AlertCircle/>{err} {data.readAt&&'Dernière lecture à '+stamp(data.readAt)+'.'}<button onClick={()=>load(true)}>Réessayer</button></div>}
  {!data.readAt?busy?<LoadingView/>:null:<>
+ {!!data.unlinked?.length&&<details className="note unlinked">
+ <summary>{data.unlinked.length===1?'1 ligne sans projet exclue':data.unlinked.length+' lignes sans projet exclues'} du tableau de bord et des exports</summary>
+ <p>Dans <a href={sheetLink} target="_blank" rel="noopener noreferrer">Google Sheets <ExternalLink/></a>, vérifiez chaque <b>id_projet</b> avec l’onglet PROJETS, puis actualisez le tableau de bord.</p>
+ <ul>{data.unlinked.map(({cell,id,projectId})=>
+ <li key={cell}><b>{cell}</b> · {id} · {projectId===''?'Identifiant de projet vide':<>Projet introuvable <strong>{projectId}</strong></>}</li>)}</ul>
+ </details>}
  <div className="filters">
  <label className="search"><Search/><input type="search" placeholder={related?'Rechercher…':'Rechercher un projet…'} aria-label="Rechercher" value={query} onChange={e=>{setQuery(e.target.value);setNum(0)}}/></label>
  <button className="btn filter-toggle" onClick={()=>expand(!expanded)}><ListFilter/>Filtres {active.length||''}</button>

@@ -1,5 +1,6 @@
 export type Row=Record<string, string|number>
-export type Data={PROJETS:Row[],ACTIONS:Row[],RISQUES:Row[],HISTORIQUE:Row[],readAt:string}
+type UnlinkedRow={cell:string,id:string|number,projectId:string|number}
+export type Data={PROJETS:Row[],ACTIONS:Row[],RISQUES:Row[],HISTORIQUE:Row[],unlinked?:UnlinkedRow[],readAt:string}
 export const NR='Non renseigné'
 export const tabNames=['Vue d’ensemble','Portefeuille','Fiches projets','Réalisations','Actions et échéances','Risques et alertes','Budget','Historique']
 export const fields:Record<string,string>={nature:'Nature',statut:'Statut',priorite:'Priorité',responsable:'Responsable',niveau_alerte:'Niveau d’alerte'}
